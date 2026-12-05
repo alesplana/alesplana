@@ -5,6 +5,13 @@
 
 I'm a data and threat detection engineer with a background in fraud and anti-money laundering. I design the data models, pipelines and detection logic that find what doesn't belong, and I've worked on both sides of it: as an analyst investigating cases, and as an engineer building the systems analysts rely on.
 
+## Contributions
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/contributions-dark.svg">
+  <img src="assets/contributions-light.svg" width="100%" alt="Contribution heatmap for the last year, combining @alesplana and @AmielBumble">
+</picture>
+
 ## Skills
 
 ### Data engineering and pipelines

@@ -1,0 +1,42 @@
+name: Contribution heatmap
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # daily, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contributions
+  cancel-in-progress: true
+
+jobs:
+  heatmap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Draw combined heatmap
+        env:
+          # Optional: a classic PAT in the HEATMAP_TOKEN secret. Falls back to the built-in token,
+          # then to the public profile pages.
+          GH_TOKEN: ${{ secrets.HEATMAP_TOKEN || github.token }}
+        run: python scripts/contributions.py alesplana AmielBumble
+
+      - name: Commit if changed
+        run: |
+          git add assets/contributions-*.svg
+          if git diff --cached --quiet; then
+            echo "No change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update contribution heatmap"
+          git push
