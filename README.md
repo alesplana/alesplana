@@ -11,6 +11,8 @@ I'm a data and threat detection engineer with a background in fraud and anti-mon
   <source media="(prefers-color-scheme: dark)" srcset="assets/contributions-dark.svg">
   <img src="assets/contributions-light.svg" width="100%" alt="Contribution heatmap for the last year, combining @alesplana and @AmielBumble">
 </picture>
+<!-- heatmap-note:start -->
+<!-- heatmap-note:end -->
 
 ## Skills
 

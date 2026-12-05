@@ -153,8 +153,6 @@ def render(days: dict[str, int], theme: str, logins: list[str]) -> str:
         p.append(f'<rect x="{lx + k * step}" y="{ly}" width="{cell}" height="{cell}" rx="2" '
                  f'fill="{c["levels"][k]}" stroke="{c["border"]}"/>')
     p.append(f'<text x="{lx + 5 * step + 4}" y="{ly + 9}" font-size="10" fill="{c["text"]}">More</text>')
-    accounts = " + ".join(f"@{l}" for l in logins)
-    p.append(f'<text x="{left}" y="{ly + 9}" font-size="10" fill="{c["text"]}">Combined: {accounts}</text>')
     label = f"{year_total} contributions in the last year across {', '.join(logins)}"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
             f'font-family="{FONT}" role="img" aria-label="{label}"><title>{label}</title>\n'
@@ -174,9 +172,33 @@ def main():
     else:
         days = combined(logins)
     OUT.mkdir(exist_ok=True)
+    changed = False
     for theme in THEMES:
-        (OUT / f"contributions-{theme}.svg").write_text(render(days, theme, logins), encoding="utf-8")
-    print("Wrote assets/contributions-{light,dark}.svg", file=sys.stderr)
+        f = OUT / f"contributions-{theme}.svg"
+        svg = render(days, theme, logins)
+        if not f.exists() or f.read_text(encoding="utf-8") != svg:
+            f.write_text(svg, encoding="utf-8")
+            changed = True
+    if changed:
+        update_readme(logins)
+        print("Heatmap changed: wrote SVGs and README note", file=sys.stderr)
+    else:
+        print("Heatmap unchanged", file=sys.stderr)
+
+
+def update_readme(logins: list[str]):
+    """Rewrite the small print under the heatmap: account links and update time."""
+    readme = OUT.parent / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    start, end = "<!-- heatmap-note:start -->", "<!-- heatmap-note:end -->"
+    if start not in text or end not in text:
+        return
+    now = dt.datetime.now(dt.timezone.utc)
+    links = " and ".join(f'<a href="https://github.com/{l}">@{l}</a>' for l in logins)
+    note = (f"<sub>Combined contributions from {links}. "
+            f"Last updated {now:%-d %b %Y}, {now:%H:%M} UTC.</sub>")
+    a, b = text.index(start) + len(start), text.index(end)
+    readme.write_text(text[:a] + "\n" + note + "\n" + text[b:], encoding="utf-8")
 
 
 if __name__ == "__main__":
