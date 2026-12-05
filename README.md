@@ -66,10 +66,13 @@ I'm a data and threat detection engineer with a background in fraud and anti-mon
 
 ## Credentials
 
-| | |
-| --- | --- |
-| Google Cloud Professional Data Engineer | `2026` |
-| Microsoft Certified: Azure AI Fundamentals | `2024` |
-| Professional Member, BCS, The Chartered Institute for IT | `current` |
-| MSc Data Science, University of the West of England | `2025` |
-| BSc Applied Physics (Health Physics), University of the Philippines Manila | `2021` |
+| Certification or membership | Issuer | Year |
+| --- | --- | --- |
+| Professional Data Engineer | Google Cloud | `2026` |
+| Azure AI Fundamentals | Microsoft | `2024` |
+| Professional Member (MBCS) | BCS, The Chartered Institute for IT | `current` |
+
+| Education | Institution | Year |
+| --- | --- | --- |
+| MSc Data Science | University of the West of England, Bristol | `2025` |
+| BSc Applied Physics (Health Physics) | University of the Philippines Manila | `2021` |
