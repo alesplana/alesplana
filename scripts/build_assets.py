@@ -1,4 +1,4 @@
-"""Build the README's SVG assets in the "Amiel Esplana" design system.
+"""Build the README's banner SVGs in the "Amiel Esplana" design system.
 
 Text is converted to outlines (IBM Plex) so the images look the same on
 GitHub, where SVGs are served as images and cannot load web fonts.
@@ -131,21 +131,6 @@ def wrap(font: Font, text: str, size: float, max_w: float) -> list[str]:
     return lines
 
 
-def tags_row(svg: Svg, F, tags, x, y, max_w, c, style="navy"):
-    """Lay out mono tag chips (radius-sm, navy-soft) from (x, y). Returns bottom y."""
-    size, pad, gap, h = 13, 8, 8, 24
-    cx, cy = x, y
-    bg = c["navy-soft"] if style == "navy" else c["mint-soft"]
-    for t in tags:
-        w = F["mono"].width(t, size) + pad * 2
-        if cx + w > x + max_w:
-            cx, cy = x, cy + h + gap
-        svg.add(f'<rect x="{cx}" y="{cy}" width="{w:.1f}" height="{h}" rx="2" fill="{bg}"/>')
-        svg.text(F["mono"], t, cx + pad, cy + 16.5, size, c["ink"])
-        cx += w + gap
-    return cy + h
-
-
 def write(name: str, theme: str, svg: Svg):
     OUT.mkdir(exist_ok=True)
     (OUT / f"{name}-{theme}.svg").write_text(svg.render(), encoding="utf-8")
@@ -194,98 +179,12 @@ def banner(F, theme):
     write("banner", theme, s)
 
 
-# ------------------------------------------------------- section heading
-def heading(F, theme, name, label, title):
-    c = THEMES[theme]
-    s = Svg(880, 88, f"{label.title()}: {title}")
-    s.text(F["mono-medium"], label.upper(), 0, 28, 12, c["ink-muted"], 0.08)
-    s.text(F["display"], title, 0, 62, 24, c["ink"], -0.01)
-    s.add(f'<rect x="0" y="76" width="40" height="3" fill="{c["mint"]}"/>')
-    write(f"heading-{name}", theme, s)
-
-
-# ------------------------------------------------------------ skill card
-def skill_card(F, theme, name, idx, title, tags):
-    c = THEMES[theme]
-    W = 880
-    # measure height first
-    probe = Svg(W, 10, "")
-    bottom = tags_row(probe, F, tags, 24, 84, W - 48, c)
-    H = int(bottom + 24)
-    s = Svg(W, H, f"{title}: {', '.join(tags)}")
-    s.add(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="4" fill="{c["raised"]}" stroke="{c["line"]}"/>')
-    s.add(f'<rect x="0" y="0" width="{W}" height="3" rx="1.5" fill="{c["mint"]}"/>')
-    s.text(F["mono-medium"], f"{idx:02d}", 24, 36, 12, c["ink-muted"], 0.06)
-    s.text(F["display"], title, 24, 64, 20, c["ink"], -0.015)
-    tags_row(s, F, tags, 24, 84, W - 48, c)
-    write(f"skill-{name}", theme, s)
-
-
-# ---------------------------------------------------------- project card
-def project_card(F, theme, name, label, title, summary, metric, tags):
-    c = THEMES[theme]
-    W, pad = 432, 24
-    lines = wrap(F["sans"], summary, 15, W - pad * 2)
-    y_sum = 96
-    y_metric = y_sum + len(lines) * 24 + 12
-    probe = Svg(W, 10, "")
-    tag_top = y_metric + 30
-    bottom = tags_row(probe, F, tags, pad, tag_top, W - pad * 2, c)
-    H = int(bottom + 24)
-    s = Svg(W, H, f"{title}. {summary} {metric}")
-    s.add(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="4" fill="{c["raised"]}" stroke="{c["line"]}"/>')
-    s.add(f'<rect x="0" y="0" width="{W}" height="3" rx="1.5" fill="{c["mint"]}"/>')
-    s.text(F["mono-medium"], label.upper(), pad, 36, 12, c["ink-muted"], 0.06)
-    s.text(F["display"], title, pad, 66, 22, c["ink"], -0.015)
-    for i, ln in enumerate(lines):
-        s.text(F["sans"], ln, pad, y_sum + i * 24, 15, c["ink"])
-    s.text(F["mono-medium"], metric, pad, y_metric, 14, c["signal"])
-    s.add(f'<rect x="{pad}" y="{y_metric + 12}" width="{W - pad * 2}" height="1" fill="{c["line"]}"/>')
-    tags_row(s, F, tags, pad, tag_top, W - pad * 2, c)
-    write(f"project-{name}", theme, s)
-
-
-# ------------------------------------------------------------- content
-SKILLS = [
-    ("pipelines", "Data engineering and pipelines",
-     ["Python", "SQL", "ETL", "Apache Airflow", "MWAA", "AWS Step Functions", "CI/CD"]),
-    ("cloud", "Cloud and streaming architecture",
-     ["Google Cloud", "Spanner", "Pub/Sub", "Kafka", "AWS", "Amazon Redshift", "Amazon QuickSight"]),
-    ("modelling", "Data modelling and graph databases",
-     ["Data modelling", "Spanner Graph", "Property graphs", "Schema design", "PostgreSQL"]),
-    ("detection", "Threat detection, fraud and AML",
-     ["Threat detection", "Fraud", "AML", "Transaction monitoring", "KYC", "NICE Actimize"]),
-    ("ml", "Machine learning",
-     ["scikit-learn", "PyTorch", "pandas", "Polars", "NetworkX", "CRF", "Feature engineering"]),
-    ("backend", "Backend and tooling",
-     ["FastAPI", "SQLAlchemy", "PostgreSQL", "JavaScript", "Slack workflows", "Jira"]),
-]
-
-PROJECTS = [
-    ("rm-mapping", "BSc thesis · Python", "rm-mapping",
-     "Clusters Raman hyperspectral images with PCA and k-means into false-colour maps.",
-     "Open-source thesis code",
-     ["Python", "PCA", "k-means"]),
-    ("crf", "Module project · NLP", "CRFNameClassifier_Fil",
-     "Conditional random field model that parses Filipino full names, trained on 1.18 million scraped names.",
-     "98% accuracy · 0.97 macro-F1",
-     ["Python", "CRF", "Jupyter"]),
-]
-
-
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     F = load_fonts(Path(sys.argv[1]))
     for theme in THEMES:
         banner(F, theme)
-        heading(F, theme, "skills", "Skills", "What I work with")
-        heading(F, theme, "projects", "Selected work", "Projects")
-        heading(F, theme, "credentials", "Credentials", "Certifications and memberships")
-        for i, (n, t, tags) in enumerate(SKILLS, 1):
-            skill_card(F, theme, n, i, t, tags)
-        for p in PROJECTS:
-            project_card(F, theme, *p)
     print(f"Wrote {len(list(OUT.glob('*.svg')))} SVGs to {OUT}")
 
 
