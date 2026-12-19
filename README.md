@@ -12,7 +12,7 @@ I'm a data and threat detection engineer with a background in fraud and anti-mon
   <img src="assets/contributions-light.svg" width="100%" alt="Contribution heatmap for the last year, combining @alesplana and @AmielBumble">
 </picture>
 <!-- heatmap-note:start -->
-<sub>Combined contributions from <a href="https://github.com/alesplana">@alesplana</a> and <a href="https://github.com/AmielBumble">@AmielBumble</a>. Last updated 18 Dec 2026, 11:27 UTC.</sub>
+<sub>Combined contributions from <a href="https://github.com/alesplana">@alesplana</a> and <a href="https://github.com/AmielBumble">@AmielBumble</a>. Last updated 19 Dec 2026, 10:51 UTC.</sub>
 <!-- heatmap-note:end -->
 
 ## Skills
